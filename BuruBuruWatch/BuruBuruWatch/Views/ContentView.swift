@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// 画面全体。設定の保存と、振動の開始・停止もここで管理する。
 struct ContentView: View {
@@ -27,9 +28,12 @@ struct ContentView: View {
         .onChange(of: everySecondEnabled) { applyState() }
     }
 
-    /// 今の設定と画面の状態に合わせて、振動を開始・停止する。
-    /// 振動は画面が表示されている間だけ鳴らす。
+    /// 今の設定と画面の状態に合わせて、自動ロックと振動を切り替える。
     private func applyState() {
+        // 表示中は自動ロックしない。ほかのアプリに切り替えたら元に戻す。
+        UIApplication.shared.isIdleTimerDisabled = (scenePhase == .active)
+
+        // 振動は画面が表示されている間だけ鳴らす。
         metronome.setRule(ClockTickRule(everySecondEnabled: everySecondEnabled))
         if scenePhase == .active && hapticsEnabled {
             metronome.start()
